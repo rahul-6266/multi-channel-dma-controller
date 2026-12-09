@@ -61,6 +61,7 @@ module dma_tb;
         start_ch(2'd2, 16'h0040, 16'h0300, 16'd6, 2'd3);
 
         @(negedge clk); cfg_addr = 8'h40;
+        #1;
         while (cfg_rdata[2] !== 1'b1 || cfg_rdata[0] !== 1'b1) @(posedge clk);
 
         for (idx = 0; idx < 8; idx = idx + 1)
