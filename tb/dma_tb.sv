@@ -4,8 +4,8 @@ module dma_tb;
     localparam integer NUM_CH = 4, ADDR_WIDTH = 16, DATA_WIDTH = 32;
     reg clk = 1'b0, rst_n = 1'b0, cfg_we = 1'b0, mem_ready = 1'b1;
     reg [7:0] cfg_addr = 8'h0;
-    reg [31:0] cfg_wdata = 32'h0, mem_rdata = 32'h0;
-    wire [31:0] cfg_rdata, mem_wdata;
+    reg [31:0] cfg_wdata = 32'h0;
+    wire [31:0] cfg_rdata, mem_wdata, mem_rdata;
     wire [15:0] mem_addr;
     wire mem_req, mem_we, irq;
 
@@ -21,14 +21,12 @@ module dma_tb;
 
     reg [31:0] mem [0:511];
     integer seed = 32'h55AA_1234;
+    assign mem_rdata = mem[mem_addr[10:2]];
     always @(posedge clk) begin
         if (rst_n) begin
             seed <= seed * 32'h41C6_4E6D + 32'h3039;
             mem_ready <= (seed[1:0] != 2'b00);
-            if (mem_req && mem_ready) begin
-                if (mem_we) mem[mem_addr[10:2]] <= mem_wdata;
-                else        mem_rdata <= mem[mem_addr[10:2]];
-            end
+            if (mem_req && mem_ready && mem_we) mem[mem_addr[10:2]] <= mem_wdata;
         end
     end
 
