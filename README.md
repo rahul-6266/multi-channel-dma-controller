@@ -45,6 +45,14 @@ iverilog -g2012 -Wall -o sim_dma.vvp rtl/dma_controller.v tb/dma_tb.sv && vvp si
 - **Verilator Lint:** 0 warnings/errors.
 - **Simulation:** `ALL MULTI-CHANNEL DMA TESTS PASSED`.
 
+## Simulation Waveforms
+
+![Multi-Channel DMA Controller Transfer and Arbitration Waveform](docs/waveforms/dma_transfer_arbitration.png)
+
+*Captured from genuine Icarus Verilog simulation (`dma_tb.vcd`, `205.0–425.0 ns` window):*
+- **Channel Configuration:** `cfg_we` programs source/destination/length/priority registers (`cfg_addr = 0x8..0x2C`, `0x40`) for concurrent channels.
+- **DMA Read/Write FSM & Backpressure:** `state[1:0]` alternates between `0x1` (`ST_READ`) and `0x2` (`ST_WRITE`) as `mem_req` / `mem_we` transfer words from `0x0000..` (`mem_rdata = 0xA0000000..`) to `0x0200..` (`mem_wdata`), honoring `mem_ready` wait-state stalls.
+
 ## 11. Known Limitations
 - Single-beat read-then-write internal buffering (`ST_READ`→`ST_WRITE`) rather than pipelined burst AXI4 master transfers; word-aligned 32-bit transfers only.
 
